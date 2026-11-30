@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Confirmar Coleta - Solicitação #{{ solicitacao.id }} - EcoCiclo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-9 col-lg-8">
+        <div class="card p-4">
+            <h3 class="fw-bold text-success mb-2">Confirmação Presencial de Coleta</h3>
+            <p class="text-muted small mb-4">
+                Solicitação #{{ solicitacao.id }} &bull; Doador: {{ solicitacao.doador.first_name|default:solicitacao.doador.username }}
+            </p>
+
+            <form method="post" action="{% url 'coletas:confirmar' solicitacao.id %}">
+                {% csrf_token %}
+
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold">Data e Hora do Recolhimento *</label>
+                        {{ form.data_hora_coleta }}
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold">Coletor Executor *</label>
+                        {{ form.coletor_responsavel }}
+                    </div>
+                </div>
+
+                <h5 class="fw-semibold text-secondary border-bottom pb-2 mb-3">Equipamentos Efetivamente Recolhidos</h5>
+                <p class="small text-muted mb-2">Marque apenas os itens que foram entregues pelo doador no momento da coleta:</p>
+
+                <div class="list-group mb-4">
+                    {% for eq in solicitacao.equipamentos.all %}
+                        <label class="list-group-item d-flex gap-3 align-items-center">
+                            <input class="form-check-input flex-shrink-0" type="checkbox" name="equipamentos_recolhidos" value="{{ eq.id }}" checked>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="mb-0 fw-bold">#{{ eq.id }} - {{ eq.get_tipo_display }}</h6>
+                                    {% if eq.exige_cuidado_especial %}
+                                        <span class="badge badge-hazard">⚠️ Perigoso</span>
+                                    {% endif %}
+                                </div>
+                                <span class="small text-muted">
+                                    {{ eq.marca|default:"Sem marca" }} {{ eq.modelo|default:"" }}
+                                    {% if eq.peso_estimado %}| Peso: {{ eq.peso_estimado }} kg{% endif %}
+                                </span>
+                            </div>
+                        </label>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Observações / Justificativa</label>
+                    {{ form.observacoes }}
+                    <div class="form-text text-danger">
+                        * Obrigatório detalhar o motivo caso algum equipamento listado acima NÃO tenha sido recolhido.
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'coletas:solicitacoes_abertas' %}" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-success btn-lg px-4">Emitir Comprovante de Coleta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

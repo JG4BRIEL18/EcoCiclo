@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Comprovante de Coleta {{ comprovante.numero_comprovante }} - EcoCiclo{% endblock %}
+
+{% block extra_head %}
+<style>
+    @media print {
+        nav, footer, .no-print {
+            display: none !important;
+        }
+        body {
+            background-color: #fff;
+        }
+        .card {
+            box-shadow: none;
+            border: 1px solid #000;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-9 col-lg-8">
+        <div class="card p-5 border-success">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-4 mb-4">
+                <div>
+                    <h3 class="fw-bold text-success mb-1">🌱 EcoCiclo</h3>
+                    <p class="text-muted small mb-0">Comprovante Oficial de Coleta e Destinação de Eletrônicos</p>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-success fs-6">{{ comprovante.numero_comprovante }}</span><br>
+                    <small class="text-muted">Emitido em: {{ comprovante.data_emissao|date:"d/m/Y H:i" }}</small>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-6">
+                    <h6 class="fw-bold text-secondary text-uppercase small">Doador (Gerador do Resíduo)</h6>
+                    <p class="mb-0 fw-semibold">{{ comprovante.dados_congelados.doador_nome }}</p>
+                    <p class="text-muted small mb-0">{{ comprovante.dados_congelados.doador_tipo }}</p>
+                </div>
+                <div class="col-6">
+                    <h6 class="fw-bold text-secondary text-uppercase small">Cooperativa / Coletor Homologado</h6>
+                    <p class="mb-0 fw-semibold">{{ comprovante.dados_congelados.cooperativa_nome }}</p>
+                    <p class="text-muted small mb-0">CNPJ: {{ comprovante.dados_congelados.cooperativa_cnpj }}</p>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h6 class="fw-bold text-secondary text-uppercase small border-bottom pb-2 mb-2">Equipamentos Eletrônicos Recolhidos</h6>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Tipo</th>
+                            <th>Marca / Modelo</th>
+                            <th>Peso Estimado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for eq in comprovante.dados_congelados.equipamentos_recolhidos %}
+                            <tr>
+                                <td>#{{ eq.id }}</td>
+                                <td class="fw-semibold">{{ eq.tipo }}</td>
+                                <td>{{ eq.marca|default:"-" }} {{ eq.modelo|default:"" }}</td>
+                                <td>{% if eq.peso_estimado %}{{ eq.peso_estimado }} kg{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if comprovante.dados_congelados.equipamentos_nao_recolhidos %}
+                <div class="mb-4">
+                    <h6 class="fw-bold text-secondary text-uppercase small border-bottom pb-2 mb-2">Equipamentos Não Entregues</h6>
+                    <ul class="small text-muted mb-0">
+                        {% for eq in comprovante.dados_congelados.equipamentos_nao_recolhidos %}
+                            <li>#{{ eq.id }} - {{ eq.tipo }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            {% if comprovante.dados_congelados.observacoes %}
+                <div class="mb-4 p-3 bg-light rounded">
+                    <h6 class="fw-bold text-secondary text-uppercase small mb-1">Observações do Coletor</h6>
+                    <p class="small text-muted mb-0">{{ comprovante.dados_congelados.observacoes }}</p>
+                </div>
+            {% endif %}
+
+            <div class="border-top pt-4 mt-4 d-flex justify-content-between align-items-center">
+                <div class="small text-muted">
+                    Coleta realizada em <strong>{{ comprovante.dados_congelados.data_hora_coleta }}</strong><br>
+                    Coletor executor: <strong>{{ comprovante.dados_congelados.coletor_responsavel }}</strong>
+                </div>
+                <div class="no-print">
+                    <button onclick="window.print()" class="btn btn-outline-success">🖨️ Imprimir Comprovante</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

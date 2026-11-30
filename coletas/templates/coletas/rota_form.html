@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Montar Nova Rota - EcoCiclo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-9 col-lg-8">
+        <div class="card p-4">
+            <h3 class="fw-bold text-success mb-2">Montar Nova Rota de Coleta</h3>
+            <p class="text-muted small mb-4">Selecione o dia e agrupe as solicitações aceitas que serão recolhidas.</p>
+
+            <form method="post" action="{% url 'coletas:rota_criar' %}">
+                {% csrf_token %}
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold">Data da Rota *</label>
+                        <input type="date" name="data_rota" class="form-control" value="{% if data_rota %}{{ data_rota|date:'Y-m-d' }}{% endif %}" required>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold">Coletor Responsável / Motorista *</label>
+                        <input type="text" name="coletor_responsavel" class="form-control" placeholder="Ex: José Carlos" required>
+                    </div>
+                </div>
+
+                <h5 class="fw-semibold text-secondary border-bottom pb-2 mb-3 mt-4">Solicitações Aceitas Disponíveis</h5>
+
+                {% if solicitacoes_disponiveis %}
+                    <div class="list-group mb-4">
+                        {% for s in solicitacoes_disponiveis %}
+                            <label class="list-group-item d-flex gap-3 align-items-center">
+                                <input class="form-check-input flex-shrink-0" type="checkbox" name="solicitacoes" value="{{ s.id }}">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h6 class="mb-0 fw-bold">Solicitação #{{ s.id }} ({{ s.data_agendamento|date:"d/m/Y" }} - {{ s.get_periodo_agendamento_display }})</h6>
+                                        <span class="badge bg-secondary">{{ s.equipamentos.count }} itens</span>
+                                    </div>
+                                    <p class="small text-muted mb-0">
+                                        {{ s.endereco_coleta.logradouro }}, {{ s.endereco_coleta.numero }} - {{ s.endereco_coleta.bairro }}, {{ s.endereco_coleta.municipio }}
+                                    </p>
+                                </div>
+                            </label>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        Não há solicitações aceitas pendentes de rota. Aceite solicitações abertas primeiro.
+                    </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'coletas:rotas_lista' %}" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-success px-4" {% if not solicitacoes_disponiveis %}disabled{% endif %}>Criar Rota</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Minhas Solicitações de Descarte - EcoCiclo{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-success mb-1">Minhas Solicitações de Descarte</h2>
+        <p class="text-muted mb-0">Acompanhe seus pedidos de coleta de resíduos eletrônicos.</p>
+    </div>
+    <form method="post" action="{% url 'solicitacoes:criar' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success btn-lg">+ Nova Solicitação</button>
+    </form>
+</div>
+
+<div class="card p-3 mb-4">
+    <form method="get" action="{% url 'solicitacoes:lista' %}">
+        <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-2">
+                <label class="form-label small fw-semibold">Código</label>
+                {{ form.codigo }}
+            </div>
+            <div class="col-12 col-md-3">
+                <label class="form-label small fw-semibold">Status</label>
+                {{ form.status }}
+            </div>
+            <div class="col-12 col-md-3">
+                <label class="form-label small fw-semibold">Tipo Eletrônico</label>
+                {{ form.tipo_equipamento }}
+            </div>
+            <div class="col-12 col-md-2">
+                <label class="form-label small fw-semibold">A partir de</label>
+                {{ form.data_inicio }}
+            </div>
+            <div class="col-12 col-md-2 d-grid">
+                <button type="submit" class="btn btn-outline-success">Filtrar</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% if solicitacoes %}
+    <div class="card p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Data Criação</th>
+                        <th>Agendamento</th>
+                        <th>Equipamentos</th>
+                        <th>Status</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in solicitacoes %}
+                        <tr>
+                            <td class="fw-bold">#{{ s.id }}</td>
+                            <td>{{ s.data_solicitacao|date:"d/m/Y" }}</td>
+                            <td>
+                                {% if s.data_agendamento %}
+                                    {{ s.data_agendamento|date:"d/m/Y" }} ({{ s.get_periodo_agendamento_display }})
+                                {% else %}
+                                    <span class="text-muted">Não agendada</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">{{ s.equipamentos.count }} item(ns)</span>
+                                {% for eq in s.equipamentos.all|slice:":3" %}
+                                    <span class="badge bg-light text-dark border">{{ eq.get_tipo_display }}</span>
+                                {% endfor %}
+                            </td>
+                            <td>
+                                {% if s.status == 'AGENDADA' %}
+                                    <span class="badge bg-info text-dark">Agendada</span>
+                                {% elif s.status == 'ACEITA' %}
+                                    <span class="badge bg-primary">Aceita</span>
+                                {% elif s.status == 'COLETADA' %}
+                                    <span class="badge bg-success">Coletada</span>
+                                {% elif s.status == 'CANCELADA' %}
+                                    <span class="badge bg-danger">Cancelada</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Rascunho</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'solicitacoes:detalhe' s.id %}" class="btn btn-sm btn-outline-primary">Ver Detalhes</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="card p-5 text-center">
+        <h5 class="text-muted mb-3">Nenhuma solicitação de descarte encontrada.</h5>
+        <div>
+            <form method="post" action="{% url 'solicitacoes:criar' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">+ Criar Primeira Solicitação</button>
+            </form>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

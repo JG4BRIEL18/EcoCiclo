@@ -1,0 +1,11 @@
+Aqui vai ficar os comandos do terminal
+
+teste@email.com 
+12345678 doador fisico
+
+testecoorporativa@email.com
+peteca22 coorporativa
+
+
+.venv\Scripts\Activate.ps1
+

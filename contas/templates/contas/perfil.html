@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Meu Perfil - EcoCiclo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-9 col-lg-8">
+        <div class="card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+                <div>
+                    <h3 class="fw-bold text-success mb-1">Configurações de Perfil</h3>
+                    <p class="text-muted small mb-0">Gerencie seus dados de contato e endereço cadastrados.</p>
+                </div>
+                <span class="badge bg-success fs-6">{{ usuario.get_tipo_display }}</span>
+            </div>
+
+            <form method="post" action="{% url 'contas:perfil' %}">
+                {% csrf_token %}
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold">E-mail de Acesso</label>
+                        <input type="text" class="form-control" value="{{ usuario.email }}" disabled>
+                        <div class="form-text">O e-mail é a chave de login e não pode ser alterado diretamente.</div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold">Telefone</label>
+                        {{ form.telefone }}
+                        {{ form.telefone.errors }}
+                    </div>
+
+                    {% if usuario.tipo == 'COOPERATIVA' %}
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Horário de Atendimento</label>
+                            {{ form.horario_atendimento }}
+                            {{ form.horario_atendimento.errors }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Tipos Aceitos</label>
+                            <div class="p-3 bg-light rounded border">
+                                {{ form.tipos_equipamento_aceitos }}
+                            </div>
+                            {{ form.tipos_equipamento_aceitos.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <h5 class="fw-semibold text-secondary border-bottom pb-2 mb-3 mt-4">Endereço Cadastrado</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">CEP</label>
+                        {{ form.cep }}
+                        {{ form.cep.errors }}
+                    </div>
+                    <div class="col-12 col-md-8">
+                        <label class="form-label">Logradouro / Rua</label>
+                        {{ form.logradouro }}
+                        {{ form.logradouro.errors }}
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Número</label>
+                        {{ form.numero }}
+                        {{ form.numero.errors }}
+                    </div>
+                    <div class="col-12 col-md-8">
+                        <label class="form-label">Complemento</label>
+                        {{ form.complemento }}
+                        {{ form.complemento.errors }}
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Bairro</label>
+                        {{ form.bairro }}
+                        {{ form.bairro.errors }}
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <label class="form-label">Município</label>
+                        {{ form.municipio }}
+                        {{ form.municipio.errors }}
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <label class="form-label">Estado (UF)</label>
+                        {{ form.estado }}
+                        {{ form.estado.errors }}
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-success px-4">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+
+        {% if usuario.tipo == 'DOADOR_PF' %}
+            <div class="card border-danger p-4">
+                <h5 class="text-danger fw-bold mb-2">Privacidade e LGPD (Lei nº 13.709/2018)</h5>
+                <p class="text-muted small">
+                    Você pode solicitar a inativação da sua conta e a anonimização de todos os seus dados pessoais.
+                    Para preservar a cadeia de custódia e rastreabilidade da Política Nacional de Resíduos Sólidos,
+                    o histórico numérico de descarte permanece vinculado de forma totalmente desidentificada.
+                </p>
+                <form method="post" action="{% url 'contas:inativar' %}" onsubmit="return confirm('Tem certeza de que deseja inativar sua conta e anonimizar seus dados pessoais? Esta ação é irreversível.');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger">Inativar Conta e Anonimizar Dados</button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

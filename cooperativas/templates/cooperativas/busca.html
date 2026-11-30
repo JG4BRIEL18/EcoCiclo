@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Buscar Cooperativas e Pontos de Coleta - EcoCiclo{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<style>
+    #mapa {
+        height: 420px;
+        width: 100%;
+        border-radius: 0.75rem;
+        z-index: 1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="fw-bold text-success mb-1">Buscar Cooperativas e Pontos de Coleta</h2>
+        <p class="text-muted">Encontre coletores parceiros próximos a você e veja os tipos de eletrônicos aceitos.</p>
+    </div>
+</div>
+
+<div class="card p-3 mb-4">
+    <form method="get" action="{% url 'cooperativas:busca' %}" id="form-busca">
+        <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-3">
+                <label class="form-label small fw-semibold">Município</label>
+                {{ form.municipio }}
+            </div>
+            <div class="col-12 col-md-3">
+                <label class="form-label small fw-semibold">Bairro</label>
+                {{ form.bairro }}
+            </div>
+            <div class="col-12 col-md-2">
+                <label class="form-label small fw-semibold">CEP</label>
+                {{ form.cep }}
+            </div>
+            <div class="col-12 col-md-2">
+                <label class="form-label small fw-semibold">Tipo Aceito</label>
+                {{ form.tipo_equipamento }}
+            </div>
+            {{ form.latitude_origem }}
+            {{ form.longitude_origem }}
+            <div class="col-12 col-md-2 d-grid">
+                <button type="submit" class="btn btn-success">Filtrar</button>
+            </div>
+        </div>
+        <div class="mt-2 d-flex justify-content-between align-items-center">
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-geolocalizacao">
+                📍 Usar Minha Localização Atual
+            </button>
+            <span id="geo-status" class="small text-muted"></span>
+        </div>
+    </form>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <div class="card p-3">
+            <h5 class="fw-semibold text-secondary mb-3">Mapa de Pontos de Coleta</h5>
+            <div id="mapa"></div>
+            <div id="mapa-fallback" class="alert alert-warning mt-2 d-none">
+                O serviço visual de mapas está indisponível ou offline. Utilize a listagem detalhada ao lado para consultar os endereços e contatos.
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <h5 class="fw-semibold text-secondary mb-3">
+            Cooperativas Homologadas ({{ total_encontradas }})
+        </h5>
+
+        {% if cooperativas %}
+            <div class="d-flex flex-column gap-3">
+                {% for coop in cooperativas %}
+                    <div class="card p-3">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="fw-bold text-success mb-0">{{ coop.razao_social }}</h6>
+                            {% if coop.distancia_km is not None %}
+                                <span class="badge bg-primary">{{ coop.distancia_km }} km</span>
+                            {% endif %}
+                        </div>
+                        <p class="small text-muted mb-1">
+                            <strong>Endereço:</strong> {{ coop.endereco_completo }}
+                        </p>
+                        <p class="small text-muted mb-1">
+                            <strong>Telefone:</strong> {{ coop.telefone }}
+                        </p>
+                        <p class="small text-muted mb-2">
+                            <strong>Atendimento:</strong> {{ coop.horario_atendimento }}
+                        </p>
+                        <div class="mb-2">
+                            <span class="small fw-semibold d-block mb-1">Eletrônicos aceitos:</span>
+                            {% for tipo in coop.tipos_equipamento_aceitos %}
+                                <span class="badge bg-light text-dark border">{{ tipo }}</span>
+                            {% empty %}
+                                <span class="small text-muted">Diversos materiais</span>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-2 text-end">
+                            <a href="{% url 'cooperativas:detalhe' coop.id %}" class="btn btn-sm btn-outline-success">Ver Detalhes</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                Nenhuma cooperativa encontrada com os filtros informados.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const marcadores = {{ marcadores_json|safe }};
+        const mapContainer = document.getElementById("mapa");
+        const fallbackAlert = document.getElementById("mapa-fallback");
+
+        let map = null;
+        try {
+            if (typeof L !== 'undefined' && mapContainer) {
+                // Coordenada padrão (Maceió/Brasil ou centro dos marcadores)
+                let defaultLat = -9.6498;
+                let defaultLng = -35.7089;
+                if (marcadores.length > 0) {
+                    defaultLat = marcadores[0].lat;
+                    defaultLng = marcadores[0].lng;
+                }
+
+                map = L.map('mapa').setView([defaultLat, defaultLng], 12);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(map);
+
+                marcadores.forEach(m => {
+                    const popupContent = `<strong>${m.nome}</strong><br>${m.endereco}<br>📞 ${m.telefone}<br>🕒 ${m.horario}`;
+                    L.marker([m.lat, m.lng]).addTo(map).bindPopup(popupContent);
+                });
+            } else {
+                fallbackAlert.classList.remove("d-none");
+            }
+        } catch (e) {
+            console.warn("Falha ao inicializar o mapa interativo:", e);
+            fallbackAlert.classList.remove("d-none");
+        }
+
+        // Geolocalização voluntária do doador (RS-08)
+        const btnGeo = document.getElementById("btn-geolocalizacao");
+        const statusGeo = document.getElementById("geo-status");
+
+        if (btnGeo) {
+            btnGeo.addEventListener("click", function() {
+                if (!navigator.geolocation) {
+                    statusGeo.textContent = "Geolocalização não suportada pelo seu navegador.";
+                    return;
+                }
+                statusGeo.textContent = "Obtendo localização...";
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        document.getElementById("id_latitude_origem").value = position.coords.latitude;
+                        document.getElementById("id_longitude_origem").value = position.coords.longitude;
+                        statusGeo.textContent = "Localização obtida! Aplicando ordenação...";
+                        document.getElementById("form-busca").submit();
+                    },
+                    function(error) {
+                        statusGeo.textContent = "Permissão de localização negada ou indisponível.";
+                    }
+                );
+            });
+        }
+    });
+</script>
+{% endblock %}

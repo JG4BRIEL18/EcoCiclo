@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}{{ cooperativa.razao_social }} - EcoCiclo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-7">
+        <div class="card p-4">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+                <h3 class="fw-bold text-success mb-0">{{ cooperativa.razao_social }}</h3>
+                <span class="badge bg-success">Cooperativa Parceira</span>
+            </div>
+
+            <div class="mb-3">
+                <h6 class="fw-semibold text-secondary">Identificação e Contato</h6>
+                <p class="mb-1"><strong>CNPJ:</strong> {{ cooperativa.cnpj }}</p>
+                <p class="mb-1"><strong>Telefone:</strong> {{ cooperativa.telefone }}</p>
+                <p class="mb-1"><strong>Horário de Funcionamento:</strong> {{ cooperativa.horario_atendimento }}</p>
+            </div>
+
+            <div class="mb-3">
+                <h6 class="fw-semibold text-secondary">Localização</h6>
+                <p class="mb-1"><strong>Endereço Completo:</strong> {{ cooperativa.endereco_completo }}</p>
+            </div>
+
+            <div class="mb-4">
+                <h6 class="fw-semibold text-secondary">Tipos de Equipamentos Aceitos</h6>
+                <div>
+                    {% for tipo in cooperativa.tipos_equipamento_aceitos %}
+                        <span class="badge bg-light text-dark border me-1 fs-6">{{ tipo }}</span>
+                    {% empty %}
+                        <span class="text-muted small">Todos os eletrônicos</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                <a href="{% url 'cooperativas:busca' %}" class="btn btn-outline-secondary">&larr; Voltar para a Busca</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

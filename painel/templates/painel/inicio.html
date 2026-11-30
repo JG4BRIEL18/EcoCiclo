@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}Início - EcoCiclo{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        {% if user.tipo == 'COOPERATIVA' %}
+            <h2 class="fw-bold text-success">Painel da Cooperativa</h2>
+            <p class="text-muted">Visão operacional e logística de coletas</p>
+        {% else %}
+            <h2 class="fw-bold text-success">Painel do Doador</h2>
+            <p class="text-muted">Acompanhe suas solicitações de descarte e equipamentos</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if user.tipo == 'COOPERATIVA' %}
+    {# ================= SEÇÃO DA COOPERATIVA ================= #}
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="card h-100 border-start border-success border-4 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-1">Solicitações Abertas</h6>
+                    <div class="fs-2 fw-bold text-dark">{{ solicitacoes_abertas_disponiveis }}</div>
+                    <div class="mt-2">
+                        <a href="{% url 'coletas:solicitacoes_abertas' %}" class="btn btn-sm btn-outline-success">Ver Disponíveis &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="card h-100 border-start border-primary border-4 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-1">Rotas em Andamento</h6>
+                    <div class="fs-2 fw-bold text-dark">{{ rotas_em_andamento }}</div>
+                    <div class="mt-2">
+                        <a href="{% url 'coletas:rotas_lista' %}" class="btn btn-sm btn-outline-primary">Ver Rotas &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="card h-100 border-start border-secondary border-4 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-1">Coletas Confirmadas</h6>
+                    <div class="fs-2 fw-bold text-dark">{{ coletas_confirmadas }}</div>
+                    <div class="mt-2 text-muted small">Total acumulado de coletas realizadas</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 fw-bold">Próximas Rotas Agendadas</h5>
+            <a href="{% url 'coletas:rota_criar' %}" class="btn btn-sm btn-success">Nova Rota</a>
+        </div>
+        <div class="card-body p-0">
+            {% if proximas_rotas %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Data da Rota</th>
+                                <th>Coletor Responsável</th>
+                                <th>Paradas</th>
+                                <th>Status</th>
+                                <th>Alertas</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rota in proximas_rotas %}
+                                <tr>
+                                    <td class="fw-semibold">{{ rota.data_rota|date:"d/m/Y" }}</td>
+                                    <td>{{ rota.coletor_responsavel }}</td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ rota.paradas.count }} parada(s)</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info text-dark">{{ rota.get_status_display }}</span>
+                                    </td>
+                                    <td>
+                                        {% if rota.alerta_itens_perigosos %}
+                                            <span class="badge bg-danger">Baterias / Perigoso</span>
+                                        {% else %}
+                                            <span class="text-muted small">Nenhum</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="{% url 'coletas:rota_detalhe' rota.id %}" class="btn btn-sm btn-outline-primary">Detalhes</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-4 text-center text-muted">
+                    <p class="mb-2">Nenhuma rota de coleta futura agendada.</p>
+                    <a href="{% url 'coletas:rota_criar' %}" class="btn btn-sm btn-outline-success">Criar Rota</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+{% else %}
+    {# ================= SEÇÃO DO DOADOR (PF e PJ) ================= #}
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-2">
+            <div class="card text-center p-3 shadow-sm h-100">
+                <div class="text-muted small text-uppercase fw-semibold">Rascunhos</div>
+                <div class="fs-3 fw-bold text-secondary mt-1">{{ totais_status.RASCUNHO|default:0 }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card text-center p-3 shadow-sm h-100">
+                <div class="text-muted small text-uppercase fw-semibold">Agendadas</div>
+                <div class="fs-3 fw-bold text-primary mt-1">{{ totais_status.AGENDADA|default:0 }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card text-center p-3 shadow-sm h-100">
+                <div class="text-muted small text-uppercase fw-semibold">Aceitas</div>
+                <div class="fs-3 fw-bold text-warning mt-1">{{ totais_status.ACEITA|default:0 }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card text-center p-3 shadow-sm h-100">
+                <div class="text-muted small text-uppercase fw-semibold">Coletadas</div>
+                <div class="fs-3 fw-bold text-success mt-1">{{ totais_status.COLETADA|default:0 }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card text-center p-3 shadow-sm h-100">
+                <div class="text-muted small text-uppercase fw-semibold">Canceladas</div>
+                <div class="fs-3 fw-bold text-danger mt-1">{{ totais_status.CANCELADA|default:0 }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card text-center p-3 shadow-sm h-100 bg-light">
+                <div class="text-muted small text-uppercase fw-semibold">Equipamentos</div>
+                <div class="fs-3 fw-bold text-dark mt-1">{{ total_equipamentos|default:0 }}</div>
+            </div>
+        </div>
+    </div>
+
+    {# Card de Destaque da Próxima Coleta #}
+    <div class="card shadow-sm mb-4 border-success">
+        <div class="card-header bg-success text-white py-2">
+            <h6 class="mb-0 fw-semibold">📅 Próxima Coleta Agendada</h6>
+        </div>
+        <div class="card-body">
+            {% if proxima_coleta %}
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div>
+                        <div class="fs-5 fw-bold text-dark">
+                            {{ proxima_coleta.data_agendamento|date:"d/m/Y" }}
+                            <span class="badge bg-secondary ms-2">{{ proxima_coleta.get_periodo_display }}</span>
+                        </div>
+                        <p class="text-muted small mb-0 mt-1">
+                            Solicitação #{{ proxima_coleta.id }} &bull; Status:
+                            <span class="badge {% if proxima_coleta.status == 'ACEITA' %}bg-warning text-dark{% else %}bg-primary{% endif %}">
+                                {{ proxima_coleta.get_status_display }}
+                            </span>
+                            &bull; {{ proxima_coleta.equipamentos.count }} equipamento(s)
+                        </p>
+                    </div>
+                    <div>
+                        <a href="{% url 'solicitacoes:detalhe' proxima_coleta.id %}" class="btn btn-outline-success">Ver Detalhes da Coleta</a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 py-1">
+                    <div>
+                        <p class="text-muted mb-0">Você não possui coletas agendadas no momento.</p>
+                        <small class="text-muted">Crie uma nova solicitação e destine seus resíduos eletrônicos para reciclagem correta.</small>
+                    </div>
+                    <div>
+                        <form method="post" action="{% url 'solicitacoes:criar' %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success">Nova Solicitação</button>
+                        </form>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# Tabela das 5 Últimas Solicitações #}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 fw-bold">Últimas Solicitações</h5>
+            <a href="{% url 'solicitacoes:lista' %}" class="btn btn-sm btn-outline-success">Ver Todas</a>
+        </div>
+        <div class="card-body p-0">
+            {% if ultimas_solicitacoes %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Código</th>
+                                <th>Data da Solicitação</th>
+                                <th>Data Agendada</th>
+                                <th>Equipamentos</th>
+                                <th>Status</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sol in ultimas_solicitacoes %}
+                                <tr>
+                                    <td class="fw-semibold">#{{ sol.id }}</td>
+                                    <td>{{ sol.data_solicitacao|date:"d/m/Y" }}</td>
+                                    <td>{{ sol.data_agendamento|date:"d/m/Y"|default:"-" }}</td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ sol.equipamentos.count }} item(ns)</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if sol.status == 'COLETADA' %}bg-success{% elif sol.status == 'ACEITA' %}bg-warning text-dark{% elif sol.status == 'AGENDADA' %}bg-primary{% elif sol.status == 'CANCELADA' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                            {{ sol.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="{% url 'solicitacoes:detalhe' sol.id %}" class="btn btn-sm btn-outline-success">Ver Detalhes</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-4 text-center text-muted">
+                    <p class="mb-2">Você ainda não possui solicitações registradas.</p>
+                    <form method="post" action="{% url 'solicitacoes:criar' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-success">Cadastrar Primeira Solicitação</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

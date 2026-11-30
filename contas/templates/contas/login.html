@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Entrar no Sistema - EcoCiclo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-6 col-lg-5">
+        <div class="card p-4">
+            <div class="text-center mb-4">
+                <h3 class="fw-bold text-success">Acesso ao EcoCiclo</h3>
+                <p class="text-muted small">Entre com seu e-mail e senha cadastrados</p>
+            </div>
+
+            <form method="post" action="{% url 'contas:login' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+                <div class="mb-3">
+                    <label for="id_email" class="form-label fw-semibold">E-mail</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_senha" class="form-label fw-semibold">Senha</label>
+                    {{ form.senha }}
+                    {% if form.senha.errors %}
+                        <div class="text-danger small mt-1">{{ form.senha.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-success btn-lg">Entrar</button>
+                </div>
+            </form>
+
+            <hr class="my-4">
+
+            <div class="text-center small">
+                <span class="text-muted">Ainda não tem conta?</span><br>
+                <div class="mt-2">
+                    <a href="{% url 'contas:cadastro_doador_pf' %}" class="text-decoration-none me-2">Doador PF</a> |
+                    <a href="{% url 'contas:cadastro_doador_pj' %}" class="text-decoration-none mx-2">Empresa PJ</a> |
+                    <a href="{% url 'contas:cadastro_cooperativa' %}" class="text-decoration-none ms-2">Cooperativa</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

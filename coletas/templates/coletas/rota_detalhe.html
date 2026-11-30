@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Rota #{{ rota.id }} - EcoCiclo{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <div>
+            <a href="{% url 'coletas:rotas_lista' %}" class="btn btn-sm btn-outline-secondary mb-2">&larr; Voltar para Rotas</a>
+            <h2 class="fw-bold text-success mb-0">Rota de Coleta #{{ rota.id }} ({{ rota.data_rota|date:"d/m/Y" }})</h2>
+        </div>
+        <div>
+            <span class="badge bg-secondary fs-6 py-2 px-3">{{ rota.get_status_display }}</span>
+        </div>
+    </div>
+</div>
+
+{% if rota.alerta_itens_perigosos %}
+    <div class="alert alert-danger mb-4 shadow-sm">
+        <h5 class="fw-bold mb-1">⚠️ ALERTA DE SEGURANÇA E TRANSPORTE (RF-10 / RS-01)</h5>
+        <p class="mb-0">
+            Esta rota transportará baterias ou pilhas. Elas devem ser manuseadas com cautela, mantidas em embalagens individuais não condutivas, em compartimento ventilado e isoladas contra calor e impactos mecânicos para evitar curto-circuito e incêndio químico.
+        </p>
+    </div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="card p-4">
+            <h5 class="fw-semibold text-secondary border-bottom pb-2 mb-3">Paradas da Rota (Sequência de Recolhimento)</h5>
+
+            {% if rota.paradas.all %}
+                <form method="post" action="{% url 'coletas:rota_reordenar' rota.id %}">
+                    {% csrf_token %}
+                    <div class="list-group mb-3">
+                        {% for item in rota.paradas.all %}
+                            <div class="list-group-item p-3 mb-2 border rounded">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="fw-bold text-success mb-0">
+                                        Parada #{{ item.ordem }}: Solicitação #{{ item.solicitacao.id }}
+                                    </h6>
+                                    <div>
+                                        {% if item.solicitacao.status == 'COLETADA' %}
+                                            <span class="badge bg-success">Coletada</span>
+                                        {% else %}
+                                            <a href="{% url 'coletas:confirmar' item.solicitacao.id %}" class="btn btn-sm btn-success">
+                                                Confirmar Coleta Presencial
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <p class="small text-muted mb-1">
+                                    📍 <strong>Endereço Liberado:</strong> {{ item.solicitacao.endereco_coleta.logradouro }}, {{ item.solicitacao.endereco_coleta.numero }}
+                                    {% if item.solicitacao.endereco_coleta.complemento %} - {{ item.solicitacao.endereco_coleta.complemento }}{% endif %} -
+                                    {{ item.solicitacao.endereco_coleta.bairro }}, {{ item.solicitacao.endereco_coleta.municipio }}/{{ item.solicitacao.endereco_coleta.estado }} (CEP: {{ item.solicitacao.endereco_coleta.cep }})
+                                </p>
+                                <p class="small text-muted mb-2">
+                                    📞 <strong>Contato do Doador:</strong> {{ item.solicitacao.doador.telefone|default:"Não informado" }} ({{ item.solicitacao.doador.first_name|default:item.solicitacao.doador.username }})
+                                </p>
+
+                                <div class="bg-light p-2 rounded small">
+                                    <span class="fw-semibold">Itens:</span>
+                                    {% for eq in item.solicitacao.equipamentos.all %}
+                                        <span class="badge bg-white text-dark border me-1">
+                                            {{ eq.get_tipo_display }}
+                                            {% if eq.exige_cuidado_especial %}<span class="text-danger">⚠️</span>{% endif %}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+
+                                <input type="hidden" name="paradas_ordem" value="{{ item.solicitacao_id }}">
+                            </div>
+                        {% endfor %}
+                    </div>
+                </form>
+            {% else %}
+                <div class="alert alert-info">Nenhuma parada configurada nesta rota.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="card p-4">
+            <h5 class="fw-semibold text-secondary border-bottom pb-2 mb-3">Informações da Rota</h5>
+            <p class="mb-2"><strong>Data:</strong> {{ rota.data_rota|date:"d/m/Y" }}</p>
+            <p class="mb-2"><strong>Coletor:</strong> {{ rota.coletor_responsavel }}</p>
+            <p class="mb-2"><strong>Status:</strong> {{ rota.get_status_display }}</p>
+            <p class="mb-0"><strong>Cooperativa:</strong> {{ rota.cooperativa.razao_social }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

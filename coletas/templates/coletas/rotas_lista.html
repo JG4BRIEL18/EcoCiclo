@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Minhas Rotas de Coleta - EcoCiclo{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-success mb-1">Rotas de Coleta</h2>
+        <p class="text-muted mb-0">Organize os roteiros diários das paradas de recolhimento.</p>
+    </div>
+    <div>
+        <a href="{% url 'coletas:rota_criar' %}" class="btn btn-success">+ Montar Nova Rota</a>
+    </div>
+</div>
+
+{% if rotas %}
+    <div class="row g-3">
+        {% for rota in rotas %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card p-3 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="fw-bold text-success mb-0">Rota #{{ rota.id }}</h5>
+                            <span class="badge bg-secondary">{{ rota.get_status_display }}</span>
+                        </div>
+                        <p class="mb-1"><strong>Data da Rota:</strong> {{ rota.data_rota|date:"d/m/Y" }}</p>
+                        <p class="mb-1"><strong>Coletor:</strong> {{ rota.coletor_responsavel }}</p>
+                        <p class="mb-2"><strong>Total de Paradas:</strong> {{ rota.paradas.count }} solicitação(ões)</p>
+
+                        {% if rota.alerta_itens_perigosos %}
+                            <div class="alert alert-danger py-1 px-2 small mb-2">
+                                ⚠️ <strong>Atenção:</strong> Rota com baterias e materiais perigosos.
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="pt-3 border-top text-end">
+                        <a href="{% url 'coletas:rota_detalhe' rota.id %}" class="btn btn-outline-primary btn-sm">Ver Rota e Paradas</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card p-5 text-center">
+        <h5 class="text-muted mb-3">Nenhuma rota de coleta cadastrada.</h5>
+        <div>
+            <a href="{% url 'coletas:rota_criar' %}" class="btn btn-success">+ Montar Primeira Rota</a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

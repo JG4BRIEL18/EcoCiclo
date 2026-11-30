@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Cadastro de Empresa / Doador PJ - EcoCiclo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-7">
+        <div class="card p-4">
+            <h3 class="fw-bold text-success mb-2">Cadastro Corporativo (Pessoa Jurídica)</h3>
+            <p class="text-muted small mb-4">Gerencie o descarte sustentável do parque tecnológico da sua empresa com certificação ambiental (Selo Verde).</p>
+
+            <form method="post" action="{% url 'contas:cadastro_doador_pj' %}">
+                {% csrf_token %}
+
+                <h5 class="fw-semibold text-secondary border-bottom pb-2 mb-3">1. Dados da Empresa</h5>
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-8">
+                        <label class="form-label">Razão Social / Nome Fantasia</label>
+                        {{ form.razao_social }}
+                        {{ form.razao_social.errors }}
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">CNPJ</label>
+                        {{ form.cnpj }}
+                        {{ form.cnpj.errors }}
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">E-mail Corporativo</label>
+                        {{ form.email }}
+                        {{ form.email.errors }}
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Telefone de Contato</label>
+                        {{ form.telefone }}
+                        {{ form.telefone.errors }}
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Senha</label>
+                        {{ form.senha }}
+                        {{ form.senha.errors }}
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Confirmar Senha</label>
+                        {{ form.confirmacao_senha }}
+                        {{ form.confirmacao_senha.errors }}
+                    </div>
+                </div>
+
+                <h5 class="fw-semibold text-secondary border-bottom pb-2 mb-3 mt-4">2. Sede da Empresa</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">CEP</label>
+                        {{ form.cep }}
+                        {{ form.cep.errors }}
+                    </div>
+                    <div class="col-12 col-md-8">
+                        <label class="form-label">Logradouro / Rua</label>
+                        {{ form.logradouro }}
+                        {{ form.logradouro.errors }}
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Número</label>
+                        {{ form.numero }}
+                        {{ form.numero.errors }}
+                    </div>
+                    <div class="col-12 col-md-8">
+                        <label class="form-label">Complemento (opcional)</label>
+                        {{ form.complemento }}
+                        {{ form.complemento.errors }}
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Bairro</label>
+                        {{ form.bairro }}
+                        {{ form.bairro.errors }}
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <label class="form-label">Município</label>
+                        {{ form.municipio }}
+                        {{ form.municipio.errors }}
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <label class="form-label">Estado (UF)</label>
+                        {{ form.estado }}
+                        {{ form.estado.errors }}
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success btn-lg">Concluir Cadastro Empresarial</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

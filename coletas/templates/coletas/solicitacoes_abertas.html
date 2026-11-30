@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Solicitações Abertas para Atendimento - EcoCiclo{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-success mb-1">Solicitações de Descarte Abertas</h2>
+        <p class="text-muted mb-0">Confira as solicitações disponíveis para recolhimento na sua região.</p>
+    </div>
+    <div>
+        <a href="{% url 'coletas:rotas_lista' %}" class="btn btn-outline-success">Minhas Rotas de Coleta</a>
+    </div>
+</div>
+
+{% if solicitacoes %}
+    <div class="row g-3">
+        {% for s in solicitacoes %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card p-3 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="fw-bold text-success mb-0">Solicitação #{{ s.id }}</h5>
+                            {% if s.cooperativa_escolhida_id == cooperativa.id %}
+                                <span class="badge bg-warning text-dark">⭐ Direcionada a Você</span>
+                            {% else %}
+                                <span class="badge bg-info text-dark">Aberta Geral</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Proteção de Privacidade: apenas Bairro e Município (RS-02) -->
+                        <p class="small text-muted mb-2">
+                            📍 <strong>Região:</strong> {{ s.endereco_coleta.bairro }}, {{ s.endereco_coleta.municipio }}/{{ s.endereco_coleta.estado }}<br>
+                            <span class="text-secondary small fst-italic">(Endereço exato e telefone liberados após o aceite)</span>
+                        </p>
+
+                        <p class="small text-muted mb-2">
+                            📅 <strong>Data Pretendida:</strong> {{ s.data_agendamento|date:"d/m/Y" }} ({{ s.get_periodo_agendamento_display }})
+                        </p>
+
+                        <div class="mb-3">
+                            <span class="small fw-semibold d-block mb-1">Itens a recolher ({{ s.equipamentos.count }}):</span>
+                            {% for eq in s.equipamentos.all %}
+                                <div class="small d-flex justify-content-between align-items-center border-bottom py-1">
+                                    <span>
+                                        {{ eq.get_tipo_display }}
+                                        {% if eq.exige_cuidado_especial %}
+                                            <span class="badge badge-hazard">⚠️ Perigo</span>
+                                        {% endif %}
+                                    </span>
+                                    <span class="text-muted">
+                                        {% if eq.peso_estimado %}{{ eq.peso_estimado }} kg{% endif %}
+                                    </span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 pt-3 border-top">
+                        <form method="post" action="{% url 'coletas:aceitar' s.id %}" class="flex-grow-1">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success w-100">Aceitar Coleta</button>
+                        </form>
+                        {% if s.cooperativa_escolhida_id == cooperativa.id %}
+                            <form method="post" action="{% url 'coletas:recusar' s.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger" title="Devolver para fila aberta">Recusar</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card p-5 text-center">
+        <h5 class="text-muted mb-0">Nenhuma solicitação aberta disponível no momento.</h5>
+    </div>
+{% endif %}
+{% endblock %}
