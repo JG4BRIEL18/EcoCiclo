@@ -1,6 +1,7 @@
 # EcoCiclo
 
 Projeto: EcoCiclo - Sistema de Reciclagem de Eletronicos
+
 Alunos: João Gabriel de Oliveira Santos e Thiago Minervino Pereira dos Santos de Araújo
 
 Sistema web de reciclagem de eletrônicos. O EcoCiclo conecta pessoas e empresas que querem descartar equipamentos eletrônicos a cooperativas de reciclagem: o doador solicita o descarte e agenda a coleta, e a cooperativa aceita, monta a rota, confirma a coleta e emite o comprovante.
